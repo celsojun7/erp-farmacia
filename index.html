@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Minha Farmácia Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+  --bg: #f3f6fb;
+  --card: #fff;
+  --primary: #1e88e5;
+  --text: #1f2937;
+  --hover: #0a64ad;
+}
+.dark {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --primary: #38bdf8;
+  --text: #e5e7eb;
+  --hover: #42a5f5;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui,sans-serif; background: var(--bg); color: var(--text); transition:0.3s; }
+header { background: linear-gradient(135deg,var(--hover),var(--primary)); color:#fff; padding:20px; }
+nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+nav ul { list-style:none; display:flex; gap:10px; padding:0; margin:10px 0; }
+nav a { color:#fff; text-decoration:none; padding:10px 14px; border-radius:8px; background: rgba(255,255,255,.15); transition:0.3s; }
+nav a.active, nav a:hover { background:#fff; color: var(--hover); }
+.toggle { cursor:pointer; font-size:20px; user-select:none; }
+main { padding:25px; }
+.tabcontent { display:none; animation:fade 0.3s; }
+@keyframes fade { from {opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.tiles { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:20px; }
+.tile { background: var(--card); padding:20px; border-radius:16px; box-shadow:0 10px 25px rgba(0,0,0,.1); transition:0.3s; }
+.tile:hover { transform:translateY(-3px); }
+.blue { background: linear-gradient(135deg,var(--primary),#42a5f5); color:#fff; }
+.metric { font-size:32px; font-weight:600; }
+form { display:flex; flex-direction:column; gap:10px; }
+input, select { padding:10px; border-radius:8px; border:1px solid #cbd5e1; background: var(--card); color: var(--text); }
+input:focus, select:focus { outline:2px solid var(--primary); }
+button { padding:10px; border-radius:8px; border:none; background: var(--primary); color:#fff; font-weight:500; cursor:pointer; transition:0.3s; }
+button:hover { background: var(--hover); }
+ul { list-style:none; padding:0; }
+li { background: rgba(148,163,184,.15); padding:10px; border-radius:8px; margin-bottom:6px; }
+.autolist { position:absolute; background: var(--card); width:100%; z-index:10; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,.15); max-height:150px; overflow-y:auto; }
+.autolist div { padding:8px; cursor:pointer; }
+.autolist div:hover, .autolist .selected { background: rgba(148,163,184,.2); }
+.grid-vendas { display:grid; grid-template-columns:320px 1fr 320px; gap:20px; }
+@media(max-width:900px){.grid-vendas{grid-template-columns:1fr;}}
+.tabela { width:100%; border-collapse: collapse; }
+.tabela th, .tabela td { padding:8px; text-align:left; border-bottom:1px solid #ccc; }
+.total { font-size:20px; font-weight:600; margin-top:10px; }
+.label-input { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<header>
+<nav>
+<h1>💊 Minha Farmácia Pro</h1>
+<div class="toggle" onclick="toggleTheme()">🌙</div>
+</nav>
+<nav>
+<ul>
+<li><a class="tablink active" onclick="openTab(event,'Dashboard')">📊</a></li>
+<li><a class="tablink" onclick="openTab(event,'Produtos')">📦</a></li>
+<li><a class="tablink" onclick="openTab(event,'Clientes')">👤</a></li>
+<li><a class="tablink" onclick="openTab(event,'Vendas')">💰</a></li>
+</ul>
+</nav>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<div id="Dashboard" class="tabcontent" style="display:block">
+<div class="tiles">
+<div class="tile blue"><h3>Faturamento</h3><div id="fat" class="metric">R$ 0</div></div>
+<div class="tile"><h3>Produtos</h3><div id="qtdProd" class="metric">0</div></div>
+<div class="tile"><h3>Clientes</h3><div id="qtdCli" class="metric">0</div></div>
+<div class="tile"><h3>Vendas</h3><div id="qtdVen" class="metric">0</div></div>
+</div>
+</div>
+
+<!-- PRODUTOS -->
+<div id="Produtos" class="tabcontent">
+<div class="tiles">
+<div class="tile blue">
+<h3>Cadastrar Produto</h3>
+<form>
+<input id="pNome" placeholder="Nome">
+<input id="pPreco" type="number" placeholder="Preço">
+<input id="pLab" placeholder="Laboratório">
+<input id="pQtd" type="number" placeholder="Estoque">
+<input id="pUnidade" placeholder="Unidade (ex: un, cx)" value="un">
+<button type="button" onclick="addProduto()">Salvar</button>
+</form>
+</div>
+<div class="tile"><h3>Produtos</h3><ul id="produtoList"></ul></div>
+</div>
+</div>
+
+<!-- CLIENTES -->
+<div id="Clientes" class="tabcontent">
+<div class="tiles">
+<div class="tile blue">
+<h3>Cadastrar Cliente</h3>
+<form>
+<input id="cNome" placeholder="Nome">
+<input id="cTel" placeholder="Telefone">
+<input id="cEmail" placeholder="Email">
+<input id="cRua" placeholder="Rua">
+<input id="cNum" placeholder="Número">
+<input id="cBairro" placeholder="Bairro">
+<input id="cCidade" placeholder="Cidade">
+<input id="cUF" placeholder="UF">
+<input id="cCredito" type="number" placeholder="Crédito disponível">
+<button type="button" onclick="addCliente()">Salvar</button>
+</form>
+</div>
+<div class="tile"><h3>Clientes</h3><ul id="clienteList"></ul></div>
+</div>
+</div>
+
+<!-- VENDAS -->
+<div id="Vendas" class="tabcontent">
+<div class="grid-vendas">
+<div class="tile">
+<h3>Entrada</h3>
+<div class="label-input"><label>Quantidade</label><input id="vQtd" type="number" value="1"></div>
+<div class="label-input" style="position:relative">
+<label>Produto</label>
+<input id="vProduto" oninput="autoProdutoVenda()" autocomplete="off">
+<div id="autoProdutoLista" class="autolist"></div>
+</div>
+<div class="label-input" style="position:relative">
+<label>Cliente</label>
+<input id="vClienteInput" oninput="autoClienteVenda()" autocomplete="off">
+<div id="autoClienteLista" class="autolist"></div>
+</div>
+<button onclick="adicionarItemVenda()">Adicionar</button>
+</div>
+
+<div class="tile">
+<h3>Itens da Venda</h3>
+<table class="tabela">
+<thead>
+<tr>
+<th>Item</th>
+<th>Código</th>
+<th>Descrição</th>
+<th>Qtd</th>
+<th>Unidade</th>
+<th>Preço Unitário</th>
+<th>Preço Total</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="itensVendaTabela"></tbody>
+</table>
+</div>
+
+<div class="tile">
+<h3>Resumo</h3>
+<p>Subtotal: R$ <span id="vSubtotal">0,00</span></p>
+<label>Desconto</label>
+<input id="vDesconto" type="number" value="0" oninput="calcularResumoVenda()">
+<label>Pagamento</label>
+<select id="vPagamento">
+<option>PIX</option>
+<option>Débito</option>
+<option>Crédito</option>
+<option>Crédito do Cliente</option>
+</select>
+<p class="total">Total: R$ <span id="vTotal">0,00</span></p>
+<button onclick="finalizarVenda()">Finalizar Venda</button>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+// Dados
+let produtos = JSON.parse(localStorage.produtos||"[]");
+let clientes = JSON.parse(localStorage.clientes||"[]");
+let vendas = JSON.parse(localStorage.vendas||"[]");
+let itensVenda=[], prodSel=null, cliSel=null;
+let produtoIndex=-1, clienteIndex=-1;
+
+// Tabs
+function openTab(e,t){
+document.querySelectorAll('.tabcontent').forEach(d=>d.style.display='none');
+document.querySelectorAll('.tablink').forEach(a=>a.classList.remove('active'));
+document.getElementById(t).style.display='block';
+e.target.closest('a').classList.add('active');
+}
+function toggleTheme(){document.body.classList.toggle('dark');}
+
+// Refresh geral
+function refresh(){
+produtoList.innerHTML = produtos.map(p=>`<li>${p.nome} | Código: ${p.codigo} | Estoque: ${p.qtd}</li>`).join('');
+clienteList.innerHTML = clientes.map(c=>`<li>${c.nome} | Crédito: R$ ${c.credito}</li>`).join('');
+qtdProd.innerText = produtos.length;
+qtdCli.innerText = clientes.length;
+qtdVen.innerText = vendas.length;
+fat.innerText = "R$ "+vendas.reduce((a,v)=>a+v.total,0).toFixed(2);
+vClienteInput.value=''; vClienteInput.dataset.index='';
+produtoIndex=-1; clienteIndex=-1;
+}
+
+// Produtos
+function addProduto(){
+let codigo = produtos.length ? produtos[produtos.length-1].codigo+1 : 1;
+produtos.push({codigo:codigo,nome:pNome.value,preco:+pPreco.value,lab:pLab.value,qtd:+pQtd.value,unidade:pUnidade.value||"un"});
+localStorage.produtos=JSON.stringify(produtos);
+pNome.value=pPreco.value=pLab.value=pQtd.value=pUnidade.value="";
+refresh();
+}
+
+// Clientes
+function addCliente(){
+clientes.push({nome:cNome.value,telefone:cTel.value,email:cEmail.value,
+endereco:{rua:cRua.value,numero:cNum.value,bairro:cBairro.value,cidade:cCidade.value,uf:cUF.value},
+credito:+cCredito.value});
+localStorage.clientes=JSON.stringify(clientes);
+document.querySelectorAll('#Clientes input').forEach(i=>i.value="");
+refresh();
+}
+
+// Autocomplete Produto
+function autoProdutoVenda(){
+let input=vProduto.value.toLowerCase(); autoProdutoLista.innerHTML=''; produtoIndex=-1;
+if(!input) return;
+produtos.forEach((p,i)=>{
+if(p.nome.toLowerCase().includes(input) || (""+p.codigo).includes(input)){
+let d=document.createElement('div');
+d.textContent=p.nome+" | Código: "+p.codigo;
+d.dataset.index=i;
+d.onclick=()=>{prodSel=p; vProduto.value=p.nome; autoProdutoLista.innerHTML='';};
+autoProdutoLista.appendChild(d);
+}
+});
+}
+
+// Navegação teclado Produto
+vProduto.onkeydown=function(e){
+let items=autoProdutoLista.querySelectorAll('div');
+if(!items.length) return;
+if(e.key==='ArrowDown'){ e.preventDefault(); produtoIndex=(produtoIndex+1)%items.length; updateProdutoHighlight(); }
+if(e.key==='ArrowUp'){ e.preventDefault(); produtoIndex=(produtoIndex-1+items.length)%items.length; updateProdutoHighlight(); }
+if(e.key==='Enter'){ e.preventDefault(); if(produtoIndex>=0){ let p=produtos[items[produtoIndex].dataset.index]; prodSel=p; vProduto.value=p.nome; autoProdutoLista.innerHTML=''; } }
+}
+function updateProdutoHighlight(){ autoProdutoLista.querySelectorAll('div').forEach((d,i)=>d.classList.toggle('selected',i===produtoIndex)); }
+
+// Autocomplete Cliente
+function autoClienteVenda(){
+let input=vClienteInput.value.toLowerCase(); autoClienteLista.innerHTML=''; clienteIndex=-1;
+if(!input) return;
+clientes.forEach((c,i)=>{
+if(c.nome.toLowerCase().includes(input) || (""+c.codigo).includes(input)){
+let d=document.createElement('div');
+d.textContent=c.nome+(c.codigo? " | Código: "+c.codigo : '');
+d.dataset.index=i;
+d.onclick=()=>{cliSel=c; vClienteInput.value=c.nome; autoClienteLista.innerHTML='';};
+autoClienteLista.appendChild(d);
+}
+});
+}
+
+// Navegação teclado Cliente
+vClienteInput.onkeydown=function(e){
+let items=autoClienteLista.querySelectorAll('div');
+if(!items.length) return;
+if(e.key==='ArrowDown'){ e.preventDefault(); clienteIndex=(clienteIndex+1)%items.length; updateClienteHighlight(); }
+if(e.key==='ArrowUp'){ e.preventDefault(); clienteIndex=(clienteIndex-1+items.length)%items.length; updateClienteHighlight(); }
+if(e.key==='Enter'){ e.preventDefault(); if(clienteIndex>=0){ let c=clientes[items[clienteIndex].dataset.index]; cliSel=c; vClienteInput.value=c.nome; autoClienteLista.innerHTML=''; } }
+}
+function updateClienteHighlight(){ autoClienteLista.querySelectorAll('div').forEach((d,i)=>d.classList.toggle('selected',i===clienteIndex)); }
+
+// Vendas
+function adicionarItemVenda(){
+if(!prodSel) return alert("Selecione um produto");
+let qtd=+vQtd.value||1;
+if(prodSel.qtd<qtd) return alert("Estoque insuficiente");
+let ex=itensVenda.find(i=>i.codigo===prodSel.codigo);
+if(ex){ ex.qtd+=qtd; ex.total=ex.qtd*ex.preco; }
+else itensVenda.push({item:itensVenda.length+1,codigo:prodSel.codigo,descricao:prodSel.nome,qtd:qtd,unidade:prodSel.unidade,preco:prodSel.preco,total:prodSel.preco*qtd});
+prodSel.qtd-=qtd; prodSel=null; vProduto.value=''; vQtd.value=1;
+renderItens(); calcularResumoVenda(); refresh();
+}
+
+function renderItens(){
+itensVendaTabela.innerHTML=itensVenda.map(i=>`
+<tr>
+<td>${i.item}</td>
+<td>${i.codigo}</td>
+<td>${i.descricao}</td>
+<td>${i.qtd}</td>
+<td>${i.unidade}</td>
+<td>R$ ${i.preco.toFixed(2)}</td>
+<td>R$ ${i.total.toFixed(2)}</td>
+<td><button onclick="removerItemVenda(${i.item})">❌</button></td>
+</tr>`).join('');
+}
+
+function removerItemVenda(itemNum){
+let idx=itensVenda.findIndex(i=>i.item===itemNum);
+if(idx===-1) return;
+let prod=produtos.find(p=>p.codigo===itensVenda[idx].codigo);
+if(prod) prod.qtd+=itensVenda[idx].qtd;
+itensVenda.splice(idx,1);
+itensVenda.forEach((i,k)=>i.item=k+1);
+renderItens(); calcularResumoVenda(); refresh();
+}
+
+function calcularResumoVenda(){
+let sub=itensVenda.reduce((s,i)=>s+i.total,0);
+let desc=+vDesconto.value||0;
+vSubtotal.innerText=sub.toFixed(2);
+vTotal.innerText=Math.max(sub-desc,0).toFixed(2);
+}
+
+function finalizarVenda(){
+if(!itensVenda.length) return alert("Venda vazia");
+let total=+vTotal.innerText;
+let cli=cliSel || clientes.find((c,i)=>i==vClienteInput.dataset.index);
+if(vPagamento.value==="Crédito do Cliente"){
+if(!cli) return alert("Selecione um cliente válido");
+if(cli.credito<total) return alert("Crédito insuficiente");
+cli.credito-=total;
+}
+vendas.push({data:new Date().toLocaleString(),total});
+localStorage.vendas=JSON.stringify(vendas);
+localStorage.produtos=JSON.stringify(produtos);
+localStorage.clientes=JSON.stringify(clientes);
+itensVenda=[]; renderItens(); calcularResumoVenda(); refresh();
+cliSel=null; vClienteInput.value='';
+alert("Venda finalizada com sucesso!");
+}
+
+refresh();
+</script>
+</body>
+</html>
